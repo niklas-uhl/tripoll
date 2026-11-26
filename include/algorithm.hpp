@@ -5,10 +5,16 @@
 
 #pragma once
 
+#include <algorithm>
+#include <cstdint>
 #include <functional>
+#include <tuple>
+#include <unordered_map>
+#include <vector>
 #include <ordered_directed_graph.hpp>
 #include <undirected_graph.hpp>
-#include <ygm/utility.hpp>
+#include <ygm/utility/assert.hpp>
+#include <ygm/utility/timer.hpp>
 
 namespace tripoll {
 
@@ -62,7 +68,7 @@ void make_dodgr_remove_top_k(
   g.for_all_vertices(fill_map_lambda);
 
   auto top_vertex_degrees =
-      degree_map.topk(k, [](const auto &kv1, const auto &kv2) {
+      degree_map.gather_topk(k, [](const auto &kv1, const auto &kv2) {
         return kv1.second > kv2.second;
       });
 
@@ -355,7 +361,7 @@ void tc_push_pull(
 
   // Determine communication pattern for rank
   dg.comm().cout0("Determining vertices to pull vs push");
-  ygm::timer tc_timer{};
+  ygm::utility::timer tc_timer{};
 
   static std::unordered_map<
       VertexID,
@@ -508,7 +514,7 @@ void tc_push_pull(
       if (tmp_adj_list.size() == 0)
         break;
 
-      ASSERT_RELEASE(edge_iter != edge_end);
+      YGM_ASSERT_RELEASE(edge_iter != edge_end);
       auto &ngbr_id = edge_iter->get_ngbr_ID();
 
       std::vector<EdgeData> edge_metadata_vec;

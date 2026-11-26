@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <algorithm>
+#include <cstdint>
 #include <tuple>
 #include <vector>
 #include <ygm/container/map.hpp>
@@ -146,7 +148,7 @@ public:
 
   ygm::comm &comm() { return m_vertex_map.comm(); }
 
-  int owner(const VertexID &vtx) const { return m_vertex_map.owner(vtx); }
+  int owner(const VertexID &vtx) const { return m_vertex_map.partitioner.owner(vtx); }
 
   const auto find_local_edges(const VertexID &u, const VertexID &v,
                               const order_type &v_order) {
@@ -185,7 +187,7 @@ public:
     auto max_degree_lambda = [&local_max](const auto &vertex_ID,
                                           auto &metadata_edges) {
       local_max =
-          std::max(local_max, metadata_edges.get_adjacency_list().size());
+          std::max<uint64_t>(local_max, metadata_edges.get_adjacency_list().size());
     };
     for_all_vertices(max_degree_lambda);
 

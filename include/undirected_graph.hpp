@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <algorithm>
+#include <cstdint>
 #include <tuple>
 #include <vector>
 #include <ygm/container/map.hpp>
@@ -105,7 +107,7 @@ public:
     uint64_t local_max{0};
     auto local_max_lambda = [&local_max](const auto &vertex_ID,
                                          auto &metadata_edges) {
-      local_max = std::max(local_max, metadata_edges.second.size());
+      local_max = std::max<uint64_t>(local_max, metadata_edges.second.size());
     };
     for_all_vertices(local_max_lambda);
 
