@@ -633,5 +633,12 @@ void tc_push_pull(
 
   dg.comm().cout0("Sent a total of ", dg.comm().all_reduce_sum(num_edges_sent),
                   " edges");
+
+  // The pull bookkeeping is static (the handlers above reach it without
+  // captures) and points into dg. Release it here: clear() at the next call's
+  // start would keep it, and its memory, alive past dg until then.
+  decltype(to_pull_from_map){}.swap(to_pull_from_map);
+  decltype(pulled_from_ranks){}.swap(pulled_from_ranks);
+  decltype(to_clear_pull_info){}.swap(to_clear_pull_info);
 }
 } // namespace tripoll
