@@ -20,14 +20,15 @@ if(NOT TARGET Boost::headers)
   find_package(Boost 1.75 REQUIRED CONFIG)
 endif()
 
-# YGM master (v0.9 + hubcast), from the fork's katric branch: ~comm completes its cancelled receives, so a ygm::comm
-# can be destroyed while MPI keeps running (katric builds one per count). TriPoll's last update targeted YGM's develop
-# branch of 2023-07, which no longer exists (squash-merged into v0.6); include/ carries the renames for the current
-# API. SOURCE_SUBDIR points to a directory without a CMakeLists.txt, so FetchContent_MakeAvailable only downloads.
+# YGM master (v0.9 + hubcast), from the fork's katric branch: comm::reset() frees all buffers between counts while
+# keeping the MPI communicators (katric resets before each count), and ~comm completes its cancelled receives.
+# TriPoll's last update targeted YGM's develop branch of 2023-07, which no longer exists (squash-merged into v0.6);
+# include/ carries the renames for the current API. SOURCE_SUBDIR points to a directory without a CMakeLists.txt, so
+# FetchContent_MakeAvailable only downloads.
 FetchContent_Declare(
   tripoll_ygm
   GIT_REPOSITORY https://github.com/niklas-uhl/ygm.git
-  GIT_TAG 8164d6dcabf0326fbb8bea2ebfed2d7442f8d253 # katric (on LLNL/ygm master 0072d87, 2026-08-31)
+  GIT_TAG 1ef7b654bc3782f5dc47e2b4b4e5e490b0ad9a01 # katric (on LLNL/ygm master 0072d87, 2026-08-31)
   SOURCE_SUBDIR no-cmake
   SYSTEM EXCLUDE_FROM_ALL)
 # cereal (YGM's serialization), headers only
